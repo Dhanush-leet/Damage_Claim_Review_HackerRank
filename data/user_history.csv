@@ -1,0 +1,6 @@
+user_id,past_claims_count,flagged_claims_count,account_risk_score
+user_john,1,0,0.05
+user_mary,0,0,0.0
+user_scammer,8,5,0.9
+user_clara,2,0,0.1
+user_steve,1,1,0.5

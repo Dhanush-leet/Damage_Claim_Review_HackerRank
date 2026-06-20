@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claims Verification System - Admin Console</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0e17;
+            --panel-bg: rgba(18, 26, 42, 0.6);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-main: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --accent-supported: #10b981;
+            --accent-contradicted: #ef4444;
+            --accent-insufficient: #f59e0b;
+            --primary-glowing: #6366f1;
+            --primary-glowing-glow: rgba(99, 102, 241, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(at 10% 20%, rgba(99, 102, 241, 0.05) 0px, transparent 50%),
+                radial-gradient(at 90% 80%, rgba(16, 185, 129, 0.03) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 40px;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(10, 14, 23, 0.7);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-area h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #fff 30%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-area span {
+            font-size: 11px;
+            color: var(--primary-glowing);
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .main-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 40px;
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 40px;
+        }
+
+        /* Sidebar Stats */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .card {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .card:hover {
+            border-color: rgba(99, 102, 241, 0.25);
+        }
+
+        .stats-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .stat-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .stat-value {
+            font-family: 'Outfit', sans-serif;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .stat-value.supported { color: var(--accent-supported); }
+        .stat-value.contradicted { color: var(--accent-contradicted); }
+        .stat-value.insufficient { color: var(--accent-insufficient); }
+
+        /* Dashboard Main Panel */
+        .claims-area {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .section-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 22px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .claims-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 24px;
+        }
+
+        .claim-card {
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 220px;
+        }
+
+        .claim-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+
+        .claim-card.status-supported::before { background: var(--accent-supported); }
+        .claim-card.status-contradicted::before { background: var(--accent-contradicted); }
+        .claim-card.status-insufficient::before { background: var(--accent-insufficient); }
+
+        .claim-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .claim-id {
+            font-family: 'Outfit', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .badge {
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge.supported { background: rgba(16, 185, 129, 0.15); color: var(--accent-supported); }
+        .badge.contradicted { background: rgba(239, 68, 68, 0.15); color: var(--accent-contradicted); }
+        .badge.insufficient { background: rgba(245, 158, 11, 0.15); color: var(--accent-insufficient); }
+
+        .claim-body {
+            margin: 16px 0;
+            font-size: 13px;
+            color: var(--text-secondary);
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-height: 1.5;
+        }
+
+        .claim-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.03);
+            padding-top: 12px;
+            font-size: 12px;
+        }
+
+        .user-tag {
+            color: var(--text-secondary);
+        }
+
+        .confidence-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--primary-glowing);
+        }
+
+        /* Detail Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(4, 6, 10, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: #111827;
+            border: 1px solid var(--border-color);
+            width: 100%;
+            max-width: 1100px;
+            height: 85vh;
+            border-radius: 20px;
+            overflow: hidden;
+            display: grid;
+            grid-template-rows: 80px 1fr;
+        }
+
+        .modal-header {
+            padding: 0 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 28px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .close-btn:hover {
+            color: var(--text-main);
+        }
+
+        .modal-body {
+            padding: 40px;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        .modal-section-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Chat dialogue layout */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: rgba(0,0,0,0.2);
+            padding: 20px;
+            border-radius: 12px;
+            max-height: 380px;
+            overflow-y: auto;
+        }
+
+        .chat-bubble {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: 14px;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .chat-bubble.user {
+            background: #2563eb;
+            color: #fff;
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+
+        .chat-bubble.agent {
+            background: #374151;
+            color: var(--text-main);
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+        }
+
+        .bubble-meta {
+            font-size: 9px;
+            opacity: 0.6;
+            margin-bottom: 4px;
+        }
+
+        /* Images visualizer */
+        .image-viewer {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .claim-image {
+            width: 100%;
+            height: 260px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: #1f2937;
+        }
+
+        .no-image-placeholder {
+            width: 100%;
+            height: 260px;
+            border-radius: 12px;
+            border: 2px dashed var(--border-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* Risks container */
+        .risks-box {
+            background: rgba(239, 68, 68, 0.05);
+            border: 1px solid rgba(239, 68, 68, 0.15);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .risk-flag {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+        }
+
+        .risk-flag.active { color: var(--accent-contradicted); font-weight: 500; }
+        .risk-flag.inactive { color: var(--text-secondary); opacity: 0.6; }
+
+        .risk-flag-icon {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        .risk-flag.active .risk-flag-icon { background: var(--accent-contradicted); box-shadow: 0 0 8px var(--accent-contradicted); }
+        .risk-flag.inactive .risk-flag-icon { background: var(--text-secondary); }
+
+        /* Justification container */
+        .verdict-verdict-box {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Logs console */
+        .console-box {
+            background: #060913;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            font-family: monospace;
+            font-size: 12px;
+            height: 300px;
+            overflow-y: auto;
+            color: #38bdf8;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.8);
+        }
+
+        .console-line {
+            margin-bottom: 6px;
+            line-height: 1.4;
+        }
+        
+        .console-line.error { color: #f43f5e; }
+        .console-line.info { color: #38bdf8; }
+        .console-line.agent { color: #a855f7; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-area">
+            <h1>SHIELDCLAIM</h1>
+            <span>Verification Desk</span>
+        </div>
+        <div style="font-size: 14px; color: var(--text-secondary);">
+            Local Server Running on <strong style="color: var(--text-main);">localhost:8000</strong>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- Sidebar stats -->
+        <div class="sidebar">
+            <div class="card">
+                <h3 style="font-family: 'Outfit', sans-serif; font-size: 18px; margin-bottom: 20px;">Metrics Summary</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <span class="stat-label">Total Claims Evaluated</span>
+                        <span class="stat-value" id="stat-total">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Supported</span>
+                        <span class="stat-value supported" id="stat-supported">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Contradicted</span>
+                        <span class="stat-value contradicted" id="stat-contradicted">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Insufficient</span>
+                        <span class="stat-value insufficient" id="stat-insufficient">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="font-family: 'Outfit', sans-serif; font-size: 18px; margin-bottom: 20px;">Active System Risks</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <span class="stat-label">Image Quality Risks</span>
+                        <span class="stat-value" id="stat-risk-quality" style="color: var(--accent-insufficient)">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Object Mismatches</span>
+                        <span class="stat-value" id="stat-risk-mismatch" style="color: var(--accent-contradicted)">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Authenticity Risks</span>
+                        <span class="stat-value" id="stat-risk-auth" style="color: var(--accent-contradicted)">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">History Risks</span>
+                        <span class="stat-value" id="stat-risk-history" style="color: var(--accent-insufficient)">0</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card" style="flex-grow: 1;">
+                <h3 style="font-family: 'Outfit', sans-serif; font-size: 18px; margin-bottom: 16px;">Live System Audit</h3>
+                <div class="console-box" id="console-logs">
+                    <!-- Console lines injected here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Claims display -->
+        <div class="claims-area">
+            <div class="section-title">
+                <span>Claims Assessment Queue</span>
+                <span style="font-size: 13px; font-weight: normal; color: var(--text-secondary);" id="claims-counter">Showing 0 claims</span>
+            </div>
+            
+            <div class="claims-grid" id="claims-container">
+                <!-- Claim cards injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Claim Detail Modal -->
+    <div class="modal" id="details-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h2 id="modal-claim-id" style="font-family: 'Outfit', sans-serif; font-size: 22px;">Claim ID</h2>
+                    <span id="modal-claim-user" style="font-size: 12px; color: var(--text-secondary);">User ID</span>
+                </div>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Left column -->
+                <div style="display: flex; flex-direction: column; gap: 30px;">
+                    <div>
+                        <div class="modal-section-title">Claim Conversation</div>
+                        <div class="chat-container" id="modal-chat">
+                            <!-- Chat bubbles -->
+                        </div>
+                    </div>
+                    <div>
+                        <div class="modal-section-title">Uploaded Visual Evidence</div>
+                        <div class="image-viewer" id="modal-images">
+                            <!-- Image files served locally -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right column -->
+                <div style="display: flex; flex-direction: column; gap: 30px;">
+                    <div>
+                        <div class="modal-section-title">System Risk Flags</div>
+                        <div class="risks-box" id="modal-risks">
+                            <!-- Risk flags status -->
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="modal-section-title">Final Verdict & Justification</div>
+                        <div class="verdict-verdict-box">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span class="badge" id="modal-verdict-badge">Verdict</span>
+                                <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px;">
+                                    <span style="font-size: 11px; color: var(--text-secondary);">Claim Severity: <strong id="modal-severity" style="color: var(--text-main)"></strong></span>
+                                    <span style="font-size: 11px; color: var(--text-secondary);">System Confidence: <strong id="modal-confidence" style="color: var(--primary-glowing)"></strong></span>
+                                </div>
+                            </div>
+                            <div id="modal-justification" style="font-size: 14px; line-height: 1.6; color: var(--text-main); margin-top: 10px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.04);">
+                                Justification text...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allClaims = [];
+
+        async function fetchDashboardData() {
+            try {
+                // Fetch metrics
+                const metricsRes = await fetch('/api/metrics');
+                const metrics = await metricsRes.json();
+                
+                document.getElementById('stat-total').innerText = metrics.total_claims;
+                document.getElementById('stat-supported').innerText = metrics.supported;
+                document.getElementById('stat-contradicted').innerText = metrics.contradicted;
+                document.getElementById('stat-insufficient').innerText = metrics.insufficient;
+                
+                document.getElementById('stat-risk-quality').innerText = metrics.risks.quality;
+                document.getElementById('stat-risk-mismatch').innerText = metrics.risks.mismatch;
+                document.getElementById('stat-risk-auth').innerText = metrics.risks.authenticity;
+                document.getElementById('stat-risk-history').innerText = metrics.risks.history;
+
+                // Fetch claims
+                const claimsRes = await fetch('/api/claims');
+                allClaims = await claimsRes.json();
+                
+                document.getElementById('claims-counter').innerText = `Showing ${allClaims.length} claims`;
+                
+                const container = document.getElementById('claims-container');
+                container.innerHTML = '';
+                
+                allClaims.forEach(claim => {
+                    const card = document.createElement('div');
+                    card.className = `card claim-card status-${claim.verdict.toLowerCase()}`;
+                    card.onclick = () => openModal(claim);
+                    
+                    const badgeClass = claim.verdict.toLowerCase();
+                    const confidencePercent = Math.round(claim.confidence_score * 100);
+                    
+                    // Simple description preview
+                    const desc = claim.conversation || "No conversation history.";
+                    
+                    card.innerHTML = `
+                        <div class="claim-header">
+                            <span class="claim-id">${claim.claim_id}</span>
+                            <span class="badge ${badgeClass}">${claim.verdict}</span>
+                        </div>
+                        <div class="claim-body">
+                            ${desc}
+                        </div>
+                        <div class="claim-footer">
+                            <span class="user-tag">User: ${claim.userid || claim.user_id}</span>
+                            <div class="confidence-indicator">
+                                <div class="dot"></div>
+                                <span>${confidencePercent}% Conf</span>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+
+                // Fetch logs
+                const logsRes = await fetch('/api/logs');
+                const logs = await logsRes.json();
+                const logsBox = document.getElementById('console-logs');
+                logsBox.innerHTML = '';
+                
+                logs.forEach(log => {
+                    const line = document.createElement('div');
+                    let logClass = 'info';
+                    let content = '';
+                    
+                    if (log.level === 'ERROR') {
+                        logClass = 'error';
+                        content = `[ERROR] ${log.message}`;
+                    } else if (log.agent_name) {
+                        logClass = 'agent';
+                        content = `[${log.agent_name}] Claim: ${log.claim_id || 'System'} | Output: ${log.decision || 'Complete'}`;
+                    } else {
+                        content = `[SYSTEM] ${log.message}`;
+                    }
+                    
+                    line.className = `console-line ${logClass}`;
+                    line.innerText = `${log.timestamp.slice(11, 19)} - ${content}`;
+                    logsBox.appendChild(line);
+                });
+
+            } catch (err) {
+                console.error("Failed to load dashboard data:", err);
+            }
+        }
+
+        function parseConversation(convText) {
+            // Parses lines like "User: Hello" or "Agent: Hi" into structured bubbles
+            const lines = convText.split(/\n/);
+            const messages = [];
+            
+            lines.forEach(line => {
+                const match = line.match(/^(User|Agent):\s*(.*)/i);
+                if (match) {
+                    messages.push({
+                        sender: match[1].toLowerCase(),
+                        text: match[2].trim()
+                    });
+                } else if (line.trim()) {
+                    // Treat as general text or append to last message if sender exists
+                    if (messages.length > 0) {
+                        messages[messages.length - 1].text += "\n" + line.trim();
+                    } else {
+                        messages.push({
+                            sender: 'user',
+                            text: line.trim()
+                        });
+                    }
+                }
+            });
+            return messages;
+        }
+
+        function openModal(claim) {
+            document.getElementById('modal-claim-id').innerText = claim.claim_id;
+            document.getElementById('modal-claim-user').innerText = `Customer ID: ${claim.userid || claim.user_id}`;
+            
+            // Render conversation
+            const chatBox = document.getElementById('modal-chat');
+            chatBox.innerHTML = '';
+            
+            // Simple line parsing
+            const lines = (claim.conversation || "").split(/\n/);
+            lines.forEach((line, index) => {
+                if (line.includes(':')) {
+                    const colonIndex = line.indexOf(':');
+                    const sender = line.substring(0, colonIndex).trim().toLowerCase();
+                    const text = line.substring(colonIndex + 1).trim();
+                    
+                    if (sender === 'user' || sender === 'agent') {
+                        const bubble = document.createElement('div');
+                        bubble.className = `chat-bubble ${sender}`;
+                        bubble.innerHTML = `
+                            <div class="bubble-meta">${sender.toUpperCase()}</div>
+                            <div>${text}</div>
+                        `;
+                        chatBox.appendChild(bubble);
+                    }
+                }
+            });
+            
+            if (chatBox.innerHTML === '') {
+                chatBox.innerHTML = `<div class="chat-bubble agent">No dialogue transcript. Raw descriptions: ${claim.conversation}</div>`;
+            }
+
+            // Render Images
+            const imagesBox = document.getElementById('modal-images');
+            imagesBox.innerHTML = '';
+            
+            const imageNames = [];
+            if (claim.images) {
+                // Parse image string
+                if (claim.images.startsWith('[') && claim.images.endsWith(']')) {
+                    try {
+                        imageNames.push(...JSON.parse(claim.images.replace(/'/g, '"')));
+                    } catch(e) {}
+                } else {
+                    imageNames.push(...claim.images.split(',').map(s => s.trim()));
+                }
+            } else if (claim.supporting_images) {
+                imageNames.push(...claim.supporting_images.split(',').map(s => s.trim()));
+            }
+
+            if (imageNames.length > 0) {
+                imageNames.forEach(imgName => {
+                    const img = document.createElement('img');
+                    // Serve static images served from data/images mapping
+                    img.src = `/images/${imgName}`;
+                    img.className = 'claim-image';
+                    img.alt = imgName;
+                    img.onerror = () => {
+                        img.style.display = 'none';
+                        const errPlaceholder = document.createElement('div');
+                        errPlaceholder.className = 'no-image-placeholder';
+                        errPlaceholder.innerText = `Image file not found: ${imgName}`;
+                        imagesBox.appendChild(errPlaceholder);
+                    };
+                    imagesBox.appendChild(img);
+                });
+            } else {
+                imagesBox.innerHTML = '<div class="no-image-placeholder">No associated claim images.</div>';
+            }
+
+            // Render risks
+            const risksBox = document.getElementById('modal-risks');
+            risksBox.innerHTML = '';
+            
+            const riskFlags = [
+                { label: "Image Quality Risk", val: claim.image_quality_risk },
+                { label: "Object Mismatch", val: claim.object_mismatch },
+                { label: "Image Authenticity Risk", val: claim.authenticity_risk },
+                { label: "Customer History Risk", val: claim.history_risk }
+            ];
+            
+            riskFlags.forEach(risk => {
+                const el = document.createElement('div');
+                const isActive = parseInt(risk.val) === 1;
+                el.className = `risk-flag ${isActive ? 'active' : 'inactive'}`;
+                el.innerHTML = `
+                    <div class="risk-flag-icon"></div>
+                    <span>${risk.label}: <strong>${isActive ? 'FLAGGED' : 'CLEAN'}</strong></span>
+                `;
+                risksBox.appendChild(el);
+            });
+            
+            // Final verdict card
+            const badge = document.getElementById('modal-verdict-badge');
+            badge.innerText = claim.verdict;
+            badge.className = `badge ${claim.verdict.toLowerCase()}`;
+            
+            document.getElementById('modal-severity').innerText = claim.severity;
+            document.getElementById('modal-confidence').innerText = `${Math.round(claim.confidence_score * 100)}%`;
+            document.getElementById('modal-justification').innerText = claim.justification;
+
+            document.getElementById('details-modal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('details-modal').style.display = 'none';
+        }
+
+        // Close on background click
+        window.onclick = function(event) {
+            const modal = document.getElementById('details-modal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        // Load initially and poll every 5 seconds
+        fetchDashboardData();
+        setInterval(fetchDashboardData, 5000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+id,user_id,chat_history,image_names,label_object_type,label_verdict,label_severity
+claim_1001,user_john,User: I dropped my laptop yesterday. The screen has huge cracks across it. Agent: Oh no! Please send a photo. User: I have attached the screen photo.,laptop_crack_1.jpg,laptop,SUPPORTED,HIGH
+claim_1002,user_mary,"User: Someone dented my car door in the parking lot. The front door has a big circular dent. Agent: Can you upload an image? User: Uploaded it, here you go.",car_dent_1.jpg,car,SUPPORTED,MEDIUM
+claim_1003,user_scammer,User: The package was crushed during shipping. The contents are completely broken. Agent: Let me inspect the box. User: Sending a snapshot of the box.,package_damaged_1.jpg,package,SUPPORTED,HIGH
+claim_1004,user_clara,User: My laptop screen has cracks all over. Agent: Please send a picture. User: Here is the picture of my cracked screen.,laptop_clean_1.jpg,laptop,CONTRADICTED,NONE
+claim_1005,user_steve,"User: The bumper of my car is scratched. Agent: Please upload a clear photo of the bumper. User: Sure, here it is.",blurry_bumper_1.jpg,car,INSUFFICIENT,NONE

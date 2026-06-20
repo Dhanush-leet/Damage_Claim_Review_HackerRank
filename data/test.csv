@@ -1,0 +1,7 @@
+claim_id,userid,conversation,images
+claim_test_2001,user_john,User: My laptop screen is shattered. Agent: Send photo. User: Here it is.,laptop_crack_1.jpg
+claim_test_2002,user_mary,User: There is a dent in my car front door. Agent: Please show me. User: Here is the image.,car_dent_1.jpg
+claim_test_2003,user_scammer,User: My package is smashed. Agent: Show photos. User: Sending photos now.,package_damaged_1.jpg
+claim_test_2004,user_clara,User: My laptop keyboard has missing keys. Agent: Upload picture of the keyboard. User: Ok.,laptop_clean_1.jpg
+claim_test_2005,user_steve,User: The bumper is deeply gouged. Agent: Send photo. User: Here it is.,blurry_bumper_1.jpg
+claim_test_2006,user_john,User: My laptop screen is cracked. Agent: Send photo. User: Here.,dog_image_1.jpg

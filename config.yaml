@@ -1,0 +1,41 @@
+# VLM Provider configuration
+vlm:
+  # Provider options: "mock", "gemini", "openai", "qwen"
+  # Default is "mock" which allows running the code out-of-the-box without credentials.
+  # Change to "gemini" or "openai" and configure API keys below or in environment.
+  provider: "mock"
+  
+  # Model choices
+  gemini_model: "gemini-1.5-flash"
+  openai_model: "gpt-4o"
+  qwen_model: "qwen-2.5-vl"
+  
+  # API credentials. If left empty, the code will read from environment variables:
+  # GEMINI_API_KEY, OPENAI_API_KEY, QWEN_API_KEY
+  gemini_api_key: ""
+  openai_api_key: ""
+  qwen_api_key: ""
+  
+  # Optional custom API base (e.g. for self-hosted Qwen or proxy endpoints)
+  openai_api_base: ""
+
+# Pipeline settings
+pipeline:
+  data_dir: "data"
+  images_dir: "data/images"
+  output_file: "output/output.csv"
+  log_file: "logs/log.txt"
+  
+  # Automatically generate mock data if datasets are missing
+  auto_generate_mock_data: true
+  
+  # Default retry logic and timeout parameters
+  max_retries: 3
+  retry_delay: 2.0
+  timeout_seconds: 30.0
+
+# Evaluation configurations
+evaluation:
+  train_file: "data/train.csv"
+  test_file: "data/test.csv"
+  user_history_file: "data/user_history.csv"
